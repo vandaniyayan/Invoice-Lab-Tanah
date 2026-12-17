@@ -107,6 +107,7 @@ tr.empty td{text-align:center;color:var(--muted);padding:22px 6px;font-style:ita
 .sign{text-align:center;min-width:200px;margin-left:auto}
 .sign .sp{height:56px}
 .sign b{color:var(--ink);display:block}
+.sign .sJab,.sign .sNip{display:block}
 /* kwitansi */
 .kw-body{display:flex;flex-direction:column;gap:0;padding-top:8px}
 .kw-line{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px dotted var(--muted);font-size:.95rem}
@@ -190,6 +191,23 @@ if(!(window.CSS&&CSS.supports&&CSS.supports("--a","0"))){document.write('<p styl
     </fieldset>
 
     <fieldset>
+      <legend>Tanda Tangan</legend>
+      <div class="grid2">
+        <label class="full">Penandatangan
+          <select id="ttdMode">
+            <option value="ketua">Ketua Konsentrasi Lab Tanah (Ir. I Dewa Made Arthagama, M.P.)</option>
+            <option value="manual">Isi manual</option>
+          </select>
+        </label>
+        <label class="ttdF" hidden>Nama penandatangan<input type="text" id="ttdNama" placeholder="Nama lengkap &amp; gelar"></label>
+        <label class="ttdF" hidden>Jabatan<input type="text" id="ttdJabatan" placeholder="mis. Admin Lab Tanah"></label>
+        <label class="ttdF" hidden>NIP / NIK (opsional)<input type="text" id="ttdNip" placeholder="Kosongkan jika tidak ada"></label>
+        <label class="ttdF" hidden>Kota<input type="text" id="ttdKota" placeholder="Denpasar"></label>
+      </div>
+      <p class="hint">Penandatangan ini dipakai di invoice dan kwitansi.</p>
+    </fieldset>
+
+    <fieldset>
       <legend>Tarif &amp; Jumlah Sampel</legend>
       <label style="margin-bottom:10px">Kategori tarif</label>
       <div class="seg" role="group" aria-label="Kategori tarif" id="tarif">
@@ -255,7 +273,7 @@ if(!(window.CSS&&CSS.supports&&CSS.supports("--a","0"))){document.write('<p styl
       </div>
       <div class="foot">
         <div>Harga mengacu pada Rincian Biaya Analisis Tanah,<br>Denpasar 10 Juni 2022.</div>
-        <div class="sign">Denpasar, <span class="vTglTxt"></span><br>Ketua Konsentrasi Lab Tanah<div class="sp"></div><b>Ir. I Dewa Made Arthagama, M.P.</b>NIP. 196009151986011001</div>
+        <div class="sign"><span class="sKota"></span>, <span class="vTglTxt"></span><br><span class="sJab"></span><div class="sp"></div><b class="sNama"></b><span class="sNip"></span></div>
       </div>
     </article>
 
@@ -275,7 +293,7 @@ if(!(window.CSS&&CSS.supports&&CSS.supports("--a","0"))){document.write('<p styl
       </div>
       <div class="kw-foot">
         <div><div class="kw-amount" id="kAmt"></div><span class="kw-stamp">LUNAS</span></div>
-        <div class="sign">Denpasar, <span class="vTglTxt"></span><br>Yang menerima,<div class="sp"></div><b>Ir. I Dewa Made Arthagama, M.P.</b>Ketua Konsentrasi Lab Tanah</div>
+        <div class="sign"><span class="sKota"></span>, <span class="vTglTxt"></span><br>Yang menerima,<div class="sp"></div><b class="sNama"></b><span class="sJab"></span></div>
       </div>
     </article>
 
@@ -348,7 +366,7 @@ function terbilang(n){
 }
 
 let S;
-function fresh(){return{nama:"",instansi:"",jenis:"tanah",status:"belum",dp:0,kode:"",tarif:"C",jml:5,tgl:today(),noinv:defNo(),sel:{},custom:[],vaOn:false,vaBank:"",vaNo:"",vaNama:""}}
+function fresh(){return{nama:"",instansi:"",jenis:"tanah",status:"belum",dp:0,kode:"",tarif:"C",jml:5,tgl:today(),noinv:defNo(),sel:{},custom:[],vaOn:false,vaBank:"",vaNo:"",vaNama:"",ttdMode:"ketua",ttdNama:"",ttdJabatan:"",ttdNip:"",ttdKota:"Denpasar"}}
 function example(){const s=fresh();s.nama="Contoh: Ni Made Ayu Lestari";s.instansi="Contoh: Prodi Agroekoteknologi FP Unud";s.tarif="B";ITEMS.forEach(i=>{if(i.paket)s.sel[i.no]={q:5,own:false}});return s}
 try{const raw=localStorage.getItem("invTanahDraft");S=raw?Object.assign(fresh(),JSON.parse(raw)):example()}catch(e){S=example()}
 if(!JENIS[S.jenis])S.jenis=S.jenis==="jaringan"?"tanaman":"tanah";
@@ -443,15 +461,24 @@ function render(){
   $("kVa").textContent=`Virtual account ${S.vaBank||""} ${S.vaNo||""}`.replace(/\s+/g," ").trim();
   $("kRef").textContent=(S.noinv||"–")+" · "+fmtTgl(S.tgl);
   $("kAmt").textContent=rp(total);
+  // tanda tangan
+  const man=S.ttdMode==="manual";
+  document.querySelectorAll(".ttdF").forEach(el=>el.hidden=!man);
+  const T=man?{nama:S.ttdNama||"(nama penandatangan)",jab:S.ttdJabatan,nip:S.ttdNip,kota:S.ttdKota||"Denpasar"}:{nama:"Ir. I Dewa Made Arthagama, M.P.",jab:"Ketua Konsentrasi Lab Tanah",nip:"196009151986011001",kota:"Denpasar"};
+  document.querySelectorAll(".sNama").forEach(el=>el.textContent=T.nama);
+  document.querySelectorAll(".sJab").forEach(el=>{el.textContent=T.jab||"";el.hidden=!T.jab});
+  document.querySelectorAll(".sNip").forEach(el=>{el.textContent=T.nip?"NIP. "+T.nip:"";el.hidden=!T.nip});
+  document.querySelectorAll(".sKota").forEach(el=>el.textContent=T.kota);
   $("printKw").hidden=!lunas;
   save();
 }
 
 function syncForm(){
-  ["nama","instansi","jenis","status","dp","kode","jml","tgl","noinv","vaBank","vaNo","vaNama"].forEach(k=>$(k).value=S[k]);
+  ["nama","instansi","jenis","status","dp","kode","jml","tgl","noinv","vaBank","vaNo","vaNama","ttdMode","ttdNama","ttdJabatan","ttdNip","ttdKota"].forEach(k=>$(k).value=S[k]);
   $("vaOn").checked=S.vaOn;
 }
-["nama","instansi","kode","tgl","noinv","vaBank","vaNo","vaNama"].forEach(k=>$(k).addEventListener("input",e=>{S[k]=e.target.value;render()}));
+["nama","instansi","kode","tgl","noinv","vaBank","vaNo","vaNama","ttdNama","ttdJabatan","ttdNip","ttdKota"].forEach(k=>$(k).addEventListener("input",e=>{S[k]=e.target.value;render()}));
+$("ttdMode").addEventListener("change",e=>{S.ttdMode=e.target.value;render()});
 $("vaOn").addEventListener("change",e=>{S.vaOn=e.target.checked;render()});
 $("status").addEventListener("change",e=>{S.status=e.target.value;render()});
 $("dp").addEventListener("input",e=>{S.dp=Math.max(0,parseFloat(e.target.value)||0);render()});

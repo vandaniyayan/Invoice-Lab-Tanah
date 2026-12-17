@@ -26,4 +26,5 @@ Berjalan **tanpa internet** dan tanpa instalasi.
   Data tidak terkirim ke mana pun.
 - Info virtual account hanya tampil jika opsi *Pembayaran via virtual account* dicentang.
 - Kwitansi hanya muncul jika status pembayaran **Lunas**.
+- Penandatangan bisa memakai Ketua Lab (bawaan) atau diisi manual: nama, jabatan, NIP/NIK (opsional), dan kota.
 - Untuk mengubah tarif, edit daftar `ITEMS` di dalam `index.html` (kolom harga A, B, C).
